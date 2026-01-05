@@ -18,6 +18,8 @@ internal static class BuildCommandDefinition
         Arity = ArgumentArity.ZeroOrMore
     };
 
+    public static readonly ImplicitRestoreOptions ImplicitRestoreOptions = new(showHelp: false, useShortOptions: false);
+
     public static readonly Option<string> OutputOption = new Option<string>("--output", "-o")
     {
         Description = CliCommandStrings.BuildOutputOptionDescription,
@@ -36,7 +38,7 @@ internal static class BuildCommandDefinition
         Arity = ArgumentArity.Zero
     }.ForwardAs("--property:BuildProjectReferences=false");
 
-    public static readonly Option<bool> NoLogoOption = CommonOptions.NoLogoOption();
+    public static readonly Option<bool> NoLogoOption = CommonOptions.CreateNoLogoOption();
 
     public static readonly Option<bool> NoRestoreOption = CommonOptions.NoRestoreOption;
 
@@ -44,18 +46,30 @@ internal static class BuildCommandDefinition
 
     public static readonly Option<bool> NoSelfContainedOption = CommonOptions.NoSelfContainedOption;
 
-    public static readonly Option<string> RuntimeOption = CommonOptions.RuntimeOption(CliCommandStrings.BuildRuntimeOptionDescription);
+    public static readonly Option<string> RuntimeOption = CommonOptions.CreateRuntimeOption(CliCommandStrings.BuildRuntimeOptionDescription);
 
-    public static readonly Option<string> FrameworkOption = CommonOptions.FrameworkOption(CliCommandStrings.BuildFrameworkOptionDescription);
+    public static readonly Option<string> FrameworkOption = CommonOptions.CreateFrameworkOption(CliCommandStrings.BuildFrameworkOptionDescription);
 
-    public static readonly Option<string?> ConfigurationOption = CommonOptions.ConfigurationOption(CliCommandStrings.BuildConfigurationOptionDescription);
+    public static readonly Option<string?> ConfigurationOption = CommonOptions.CreateConfigurationOption(CliCommandStrings.BuildConfigurationOptionDescription);
 
     /// <summary>
     /// Build actually means 'run the default Target' generally in MSBuild
     /// </summary>
-    public static readonly Option<string[]?> TargetOption = CommonOptions.MSBuildTargetOption();
+    public static readonly Option<string[]?> TargetOption = CommonOptions.CreateMSBuildTargetOption();
 
     public static readonly Option<Utils.VerbosityOptions?> VerbosityOption = CommonOptions.CreateVerbosityOption();
+
+    public static readonly Option<string> VersionSuffixOption = CommonOptions.CreateVersionSuffixOption();
+    public static readonly Option<bool> InteractiveOption = CommonOptions.CreateInteractiveMsBuildForwardOption();
+    public static readonly Option<bool> DebugOption = CommonOptions.DebugOption;
+    public static readonly Option<string> ArtifactsPathOption = CommonOptions.CreateArtifactsPathOption();
+    public static readonly Option<string> ArchitectureOption = CommonOptions.ArchitectureOption;
+    public static readonly Option<string> OperatingSystemOption = CommonOptions.OperatingSystemOption;
+    public static readonly Option<bool> DisableBuildServersOption = CommonOptions.CreateDisableBuildServersOption();
+    public static readonly Option<string[]?> GetPropertyOption = CommonOptions.CreateGetPropertyOption();
+    public static readonly Option<string[]?> GetItemOption = CommonOptions.CreateGetItemOption();
+    public static readonly Option<string[]?> GetTargetResultOption = CommonOptions.CreateGetTargetResultOption();
+    public static readonly Option<string[]?> GetResultOutputFileOption = CommonOptions.CreateGetResultOutputFileOption();
 
     public static Command Create()
     {
@@ -65,30 +79,30 @@ internal static class BuildCommandDefinition
         };
 
         command.Arguments.Add(SlnOrProjectOrFileArgument);
-        RestoreCommandDefinition.AddImplicitRestoreOptions(command, includeRuntimeOption: false, includeNoDependenciesOption: false);
+        ImplicitRestoreOptions.AddTo(command.Options);
         command.Options.Add(FrameworkOption);
         command.Options.Add(ConfigurationOption);
         command.Options.Add(RuntimeOption);
-        command.Options.Add(CommonOptions.VersionSuffixOption);
+        command.Options.Add(VersionSuffixOption);
         command.Options.Add(NoRestoreOption);
-        command.Options.Add(CommonOptions.InteractiveMsBuildForwardOption);
+        command.Options.Add(InteractiveOption);
         command.Options.Add(VerbosityOption);
-        command.Options.Add(CommonOptions.DebugOption);
+        command.Options.Add(DebugOption);
         command.Options.Add(OutputOption);
-        command.Options.Add(CommonOptions.ArtifactsPathOption);
+        command.Options.Add(ArtifactsPathOption);
         command.Options.Add(NoIncrementalOption);
         command.Options.Add(NoDependenciesOption);
         command.Options.Add(NoLogoOption);
         command.Options.Add(SelfContainedOption);
         command.Options.Add(NoSelfContainedOption);
-        command.Options.Add(CommonOptions.ArchitectureOption);
-        command.Options.Add(CommonOptions.OperatingSystemOption);
-        command.Options.Add(CommonOptions.DisableBuildServersOption);
+        command.Options.Add(ArchitectureOption);
+        command.Options.Add(OperatingSystemOption);
+        command.Options.Add(DisableBuildServersOption);
         command.Options.Add(TargetOption);
-        command.Options.Add(CommonOptions.GetPropertyOption);
-        command.Options.Add(CommonOptions.GetItemOption);
-        command.Options.Add(CommonOptions.GetTargetResultOption);
-        command.Options.Add(CommonOptions.GetResultOutputFileOption);
+        command.Options.Add(GetPropertyOption);
+        command.Options.Add(GetItemOption);
+        command.Options.Add(GetTargetResultOption);
+        command.Options.Add(GetResultOutputFileOption);
 
         return command;
     }
